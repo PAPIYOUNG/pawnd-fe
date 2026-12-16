@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/services/user.service';
 import { getMyPets } from '@/services/pet.service';
 import { getMyPosts } from '@/services/post.service';
 import { getMyChatRooms } from '@/services/chat.service';
+import { DemoUsageNotice } from '@/components/demo/DemoUsageNotice';
 import { ProfileSidebar } from '@/components/layout/ProfileSidebar';
 import { DashboardMetrics } from './_components/dashboard-metrics';
 import {
@@ -51,7 +52,8 @@ export default async function DashboardMainPage() {
   ]);
 
   // คำนวณสถิติจากข้อมูลจริง
-  const totalPets = myPets.length;
+  // ไม่นับสัตว์เลี้ยงตัวอย่างของ Demo
+  const totalPets = myPets.filter((pet) => pet.ownerId === user.id).length;
   const activeLostPosts = myPosts.filter(
     (p) => p.status === 'ACTIVE' && p.type === 'LOST',
   ).length;
@@ -148,6 +150,8 @@ export default async function DashboardMainPage() {
             ยินดีต้อนรับสู่ระบบการจัดการสัตว์เลี้ยงของคุณ
           </p>
         </div>
+
+        <DemoUsageNotice />
 
         {/* แถวที่ 1: การ์ดสถิติ 4 ใบ คำนวณจากข้อมูลจริง */}
         <DashboardMetrics

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
+import { IS_DEMO } from '@/lib/demo';
 import {
   FacebookIcon,
   InstagramIcon,
@@ -40,8 +41,8 @@ export default function Footer() {
               />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-white/80">
-              ศูนย์กลางการช่วยเหลือและค้นหาสัตว์เลี้ยงหายอันดับหนึ่งของไทย
-              สัตว์ทุกตัวมีค่า ร่วมสร้างเครือข่ายสังคมเพื่อสัตว์เลี้ยงไปด้วยกัน
+              ศูนย์กลางการช่วยเหลือและค้นหาสัตว์เลี้ยงหาย สัตว์ทุกตัวมีค่า
+              ร่วมสร้างเครือข่ายสังคมเพื่อสัตว์เลี้ยงไปด้วยกัน
             </p>
           </section>
 
@@ -75,14 +76,16 @@ export default function Footer() {
                   ค้นหาบนแผนที่
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/community"
-                  className="transition-colors hover:text-white"
-                >
-                  รายงานชุมชน
-                </Link>
-              </li>
+              {!IS_DEMO && (
+                <li>
+                  <Link
+                    href="/community"
+                    className="transition-colors hover:text-white"
+                  >
+                    รายงานชุมชน
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
 
@@ -108,57 +111,59 @@ export default function Footer() {
             </div>
           </section>
 
-          {/* กลุ่มโซเชียล: เก็บไอคอนไว้ด้านขวาโดยใช้ Touch Target ที่กดได้สะดวก */}
-          <section className="flex flex-col items-center text-center lg:items-start lg:justify-self-end lg:text-left">
-            <h3 className="text-sm font-semibold tracking-wide text-white">
-              ติดตามเราได้ที่
-            </h3>
-            <div className="mt-3 flex items-center justify-center gap-2 lg:justify-start">
-              {/* Telegram */}
-              <a
-                href="https://t.me"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Telegram"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <TelegramIcon className="size-4" />
-              </a>
+          {/* กลุ่มโซเชียล: ลิงก์ยังเป็น placeholder (ไม่มีบัญชีจริง) จึงซ่อนใน Demo */}
+          {!IS_DEMO && (
+            <section className="flex flex-col items-center text-center lg:items-start lg:justify-self-end lg:text-left">
+              <h3 className="text-sm font-semibold tracking-wide text-white">
+                ติดตามเราได้ที่
+              </h3>
+              <div className="mt-3 flex items-center justify-center gap-2 lg:justify-start">
+                {/* Telegram */}
+                <a
+                  href="https://t.me"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Telegram"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <TelegramIcon className="size-4" />
+                </a>
 
-              {/* Instagram */}
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <InstagramIcon className="size-4" />
-              </a>
+                {/* Instagram */}
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <InstagramIcon className="size-4" />
+                </a>
 
-              {/* Facebook */}
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Facebook"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <FacebookIcon className="size-4" />
-              </a>
+                {/* Facebook */}
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <FacebookIcon className="size-4" />
+                </a>
 
-              {/* Twitter / X */}
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Twitter / X"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <TwitterIcon className="size-4" />
-              </a>
-            </div>
-          </section>
+                {/* Twitter / X */}
+                <a
+                  href="https://twitter.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Twitter / X"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <TwitterIcon className="size-4" />
+                </a>
+              </div>
+            </section>
+          )}
         </div>
 
         {/* แถบลิขสิทธิ์ด้านล่างสุด (Bottom Bar) */}

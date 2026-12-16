@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { PetAvatarItem } from '@/types/pet';
 import { getMyAvatarsAction } from '../_actions/avatar.actions';
+import { IS_DEMO } from '@/lib/demo';
 
 /**
  * ช่วยแปลง Cloudinary URL ให้อยู่ในรูปแบบที่ส่ง Header บังคับดาวน์โหลดไฟล์ลงเครื่อง (fl_attachment)
@@ -641,7 +642,7 @@ export function AvatarAlbumModal({
                   </Button>
                 )}
 
-                <Button
+                {!IS_DEMO && (<Button
                   type="button"
                   onClick={() => {
                     handleClose();
@@ -651,7 +652,7 @@ export function AvatarAlbumModal({
                 >
                   <Sparkles className="size-4" />
                   <span>ลองสร้างภาพ Avatar ตอนนี้</span>
-                </Button>
+                </Button>)}
               </div>
             </div>
           )}
@@ -662,7 +663,9 @@ export function AvatarAlbumModal({
         {/* ========================================================= */}
         <div className="flex items-center justify-between border-t border-border/60 bg-muted/10 px-5 py-3 sm:px-6">
           <p className="text-[11px] text-muted-foreground">
-            * ภาพที่สร้างด้วย AI จะถูกจัดเก็บอย่างปลอดภัยในบัญชีของคุณ
+            {IS_DEMO
+              ? '* อัลบั้มนี้แสดงภาพตัวอย่างที่เตรียมไว้ล่วงหน้า'
+              : '* ภาพที่สร้างด้วย AI จะถูกจัดเก็บอย่างปลอดภัยในบัญชีของคุณ'}
           </p>
           <Button
             type="button"

@@ -34,6 +34,7 @@ import type {
   ChatRoom,
   ChatSocketAcknowledgement,
 } from '@/types/chat';
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '@/lib/demo';
 
 type DeliveryState = 'sending' | 'failed';
 type DisplayMessage = ChatMessage & {
@@ -58,7 +59,6 @@ const messageTimeFormatter = new Intl.DateTimeFormat('th-TH', {
   hour: '2-digit',
   minute: '2-digit',
 });
-const CHAT_IMAGE_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const CHAT_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
 
 /** ห้องถือว่าเปิดอ่านอยู่เมื่อ tab มองเห็นและหน้าต่าง browser มี focus จริง */
@@ -649,8 +649,8 @@ export function ChatClient({
       if (imageInputRef.current) imageInputRef.current.value = '';
       return;
     }
-    if (file.size > CHAT_IMAGE_MAX_SIZE_BYTES) {
-      setAttachmentError('รูปภาพต้องมีขนาดไม่เกิน 5 MB');
+    if (file.size > MAX_IMAGE_BYTES) {
+      setAttachmentError(`รูปภาพต้องมีขนาดไม่เกิน ${MAX_IMAGE_MB} MB`);
       if (imageInputRef.current) imageInputRef.current.value = '';
       return;
     }

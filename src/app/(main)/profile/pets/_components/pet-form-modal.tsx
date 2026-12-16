@@ -9,6 +9,7 @@ import { X, PawPrint } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { MAX_TOTAL_IMAGE_BYTES, MAX_TOTAL_IMAGE_MESSAGE } from '@/lib/demo';
 import { PetProfile, CreatePetDto, PetImage } from '@/types/pet';
 import { PetImageGallery } from './pet-image-gallery';
 
@@ -103,6 +104,14 @@ export function PetFormModal({
   // จัดการเมื่อมีการเลือกไฟล์รูปภาพใหม่
   const handleUploadImages = (files: FileList) => {
     const fileArray = Array.from(files);
+    const totalBytes = [...selectedFiles, ...fileArray].reduce(
+      (sum, file) => sum + file.size,
+      0,
+    );
+    if (totalBytes > MAX_TOTAL_IMAGE_BYTES) {
+      alert(MAX_TOTAL_IMAGE_MESSAGE);
+      return;
+    }
     setSelectedFiles((prev) => [...prev, ...fileArray].slice(0, 3));
 
     const newImgs: PetImage[] = [];

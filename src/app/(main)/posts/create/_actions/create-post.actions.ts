@@ -6,12 +6,11 @@ import { createPost, uploadPostImages } from '@/services/post.service';
 import { getPetById } from '@/services/pet.service';
 import type { CreatePostPayload, CreatePostResponse } from '@/types/post';
 import type { PetProfile } from '@/types/pet';
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '@/lib/demo';
 import { analyzeImage } from '@/services/ai.service';
 
 type PostActionResponse<T> =
   { success: true; data: T } | { success: false; error: string };
-
-const MAX_PROFILE_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 function getPetProfileImageUrl(pet: PetProfile): string | null {
   return (
@@ -53,16 +52,17 @@ async function downloadPetProfileImage(petId: string): Promise<File> {
   }
 
   const contentLength = Number(response.headers.get('content-length'));
-  if (
-    Number.isFinite(contentLength) &&
-    contentLength > MAX_PROFILE_IMAGE_SIZE_BYTES
-  ) {
-    throw new Error('รูปภาพใน Pet Profile ต้องมีขนาดไม่เกิน 5 MB');
+  if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_BYTES) {
+    throw new Error(
+      `รูปภาพใน Pet Profile ต้องมีขนาดไม่เกิน ${MAX_IMAGE_MB} MB`,
+    );
   }
 
   const blob = await response.blob();
-  if (blob.size === 0 || blob.size > MAX_PROFILE_IMAGE_SIZE_BYTES) {
-    throw new Error('รูปภาพใน Pet Profile ต้องมีขนาดไม่เกิน 5 MB');
+  if (blob.size === 0 || blob.size > MAX_IMAGE_BYTES) {
+    throw new Error(
+      `รูปภาพใน Pet Profile ต้องมีขนาดไม่เกิน ${MAX_IMAGE_MB} MB`,
+    );
   }
 
   const extension = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';

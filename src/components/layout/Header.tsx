@@ -28,6 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { IS_DEMO } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 import { logoutAction } from '@/lib/action/logout.actions';
 import type { NotificationItem } from '@/types/notification';
@@ -47,7 +48,8 @@ const NAV_LINKS = [
   { href: '/', label: 'หน้าแรก' },
   { href: '/posts', label: 'ประกาศ' },
   { href: '/map', label: 'แผนที่' },
-  { href: '/community', label: 'ชุมชน' },
+  // Community ยังไม่สมบูรณ์ จึงซ่อนใน Demo
+  ...(IS_DEMO ? [] : [{ href: '/community', label: 'ชุมชน' }]),
   { href: '/chat', label: 'แชท' },
 ];
 
@@ -363,17 +365,19 @@ export default function Header() {
                   'h-10 min-h-[40px] rounded-xl px-4',
                 )}
               >
-                เข้าสู่ระบบ
+                {IS_DEMO ? 'ทดลองใช้ Demo' : 'เข้าสู่ระบบ'}
               </Link>
-              <Link
-                href="/register"
-                className={cn(
-                  buttonVariants({ variant: 'default', size: 'sm' }),
-                  'h-10 min-h-[40px] rounded-xl px-4',
-                )}
-              >
-                สมัครสมาชิก
-              </Link>
+              {!IS_DEMO && (
+                <Link
+                  href="/register"
+                  className={cn(
+                    buttonVariants({ variant: 'default', size: 'sm' }),
+                    'h-10 min-h-[40px] rounded-xl px-4',
+                  )}
+                >
+                  สมัครสมาชิก
+                </Link>
+              )}
             </div>
           )}
         </div>

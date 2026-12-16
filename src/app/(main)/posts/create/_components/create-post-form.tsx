@@ -53,6 +53,12 @@ import {
   type GeocodingSearchResult,
 } from '@/services/geocoding.service';
 import {
+  MAX_IMAGE_BYTES,
+  MAX_IMAGE_MB,
+  MAX_TOTAL_IMAGE_BYTES,
+  MAX_TOTAL_IMAGE_MESSAGE,
+} from '@/lib/demo';
+import {
   createPostFormSchema,
   type CreatePostFormValues,
 } from '../_schemas/create-post.schema';
@@ -64,7 +70,6 @@ const AI_IMAGE_MIN_DIMENSION = 384;
 const AI_IMAGE_MAX_DATA_URL_BYTES = 72 * 1024;
 const AI_IMAGE_JPEG_QUALITY_STEPS = [0.72, 0.58, 0.46, 0.36];
 const MAX_POST_IMAGES = 3;
-const MAX_POST_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_POST_IMAGE_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -594,16 +599,23 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
     const validFiles: File[] = [];
     let hasInvalidType = false;
     let hasOversizedFile = false;
+    let totalBytes = imageFiles.reduce((sum, file) => sum + file.size, 0);
+    let exceedsTotal = false;
 
     files.forEach((file) => {
       if (!ALLOWED_POST_IMAGE_TYPES.has(file.type)) {
         hasInvalidType = true;
         return;
       }
-      if (file.size > MAX_POST_IMAGE_SIZE_BYTES) {
+      if (file.size > MAX_IMAGE_BYTES) {
         hasOversizedFile = true;
         return;
       }
+      if (totalBytes + file.size > MAX_TOTAL_IMAGE_BYTES) {
+        exceedsTotal = true;
+        return;
+      }
+      totalBytes += file.size;
       validFiles.push(file);
     });
 
@@ -619,7 +631,9 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
 
     const feedback: string[] = [];
     if (hasInvalidType) feedback.push('รองรับเฉพาะไฟล์ JPG, PNG และ WEBP');
-    if (hasOversizedFile) feedback.push('แต่ละไฟล์ต้องมีขนาดไม่เกิน 5 MB');
+    if (hasOversizedFile)
+      feedback.push(`แต่ละไฟล์ต้องมีขนาดไม่เกิน ${MAX_IMAGE_MB} MB`);
+    if (exceedsTotal) feedback.push(MAX_TOTAL_IMAGE_MESSAGE);
     if (validFiles.length > filesToAdd.length) {
       feedback.push('อัปโหลดรูปภาพได้สูงสุด 3 รูป');
     }
@@ -1496,8 +1510,8 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
                   คลิกเพื่ออัปโหลดรูปภาพ
                 </span>
                 <span className="mt-1 text-xs text-muted-foreground">
-                  อัปโหลดได้สูงสุด 3 รูป (ไฟล์ JPG, PNG, WEBP ขนาดไม่เกิน 5
-                  MB/ไฟล์)
+                  อัปโหลดได้สูงสุด 3 รูป (ไฟล์ JPG, PNG, WEBP ขนาดไม่เกิน{' '}
+                  {MAX_IMAGE_MB} MB/ไฟล์)
                 </span>
               </div>
 

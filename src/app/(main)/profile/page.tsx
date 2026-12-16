@@ -21,7 +21,9 @@ export default async function ProfileOverviewPage() {
   const [user, myPets] = await Promise.all([getCurrentUser(), getMyPets()]);
 
   // ใช้ข้อมูลจริงจาก Backend หรือ fallback ไปที่ mock ถ้าไม่มีข้อมูล
-  const pets = myPets.length > 0 ? myPets : user.pets;
+  // (ไม่รวมสัตว์เลี้ยงตัวอย่างของ Demo)
+  const ownPets = myPets.filter((pet) => pet.ownerId === user.id);
+  const pets = ownPets.length > 0 ? ownPets : user.pets;
 
   return (
     <div className="flex flex-col gap-8">

@@ -1,4 +1,6 @@
 import { Metadata } from 'next';
+import { auth } from '@/auth';
+import { DemoUsageNotice } from '@/components/demo/DemoUsageNotice';
 import { getMyPets } from '@/services/pet.service';
 import { PetShowcaseList } from './_components/pet-showcase-list';
 
@@ -13,7 +15,12 @@ export const metadata: Metadata = {
  * - เรนเดอร์คอมโพเนนต์แสดงผลการ์ดสัตว์เลี้ยงพาโนรามาและระบบ Smart QR Code
  */
 export default async function PetProfilePage() {
-  const pets = await getMyPets();
+  const [session, pets] = await Promise.all([auth(), getMyPets()]);
 
-  return <PetShowcaseList initialPets={pets} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <DemoUsageNotice />
+      <PetShowcaseList initialPets={pets} currentUserId={session?.user?.id} />
+    </div>
+  );
 }

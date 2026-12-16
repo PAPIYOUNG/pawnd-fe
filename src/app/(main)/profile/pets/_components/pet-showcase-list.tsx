@@ -9,11 +9,13 @@ import { PetCard } from './pet-card';
 import { PetQrModal } from './pet-qr-modal';
 import { PetFormModal } from './pet-form-modal';
 import { Button } from '@/components/ui/button';
+import { IS_DEMO, MAX_PETS } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 import { createPetAction, updatePetAction, deletePetAction, uploadPetImagesAction } from '../_actions/pet.actions';
 
 interface PetShowcaseListProps {
   initialPets: PetProfile[];
+  currentUserId?: string;
 }
 
 /**
@@ -23,7 +25,10 @@ interface PetShowcaseListProps {
  * - การ์ดเส้นประ "เพิ่มสัตว์เลี้ยงใหม่" จัดวางรวมใน Grid เดียวกันอย่างสมดุล
  * - เชื่อมต่อ Backend จริงผ่าน Server Actions (createPetAction, updatePetAction, deletePetAction, uploadPetImagesAction)
  */
-export function PetShowcaseList({ initialPets }: PetShowcaseListProps) {
+export function PetShowcaseList({
+  initialPets,
+  currentUserId,
+}: PetShowcaseListProps) {
   const router = useRouter();
   const [pets, setPets] = useState<PetProfile[]>(initialPets);
 
@@ -182,8 +187,11 @@ export function PetShowcaseList({ initialPets }: PetShowcaseListProps) {
     router.refresh();
   };
 
-  const currentCount = pets.length;
-  const maxQuota = 3;
+  // Demo แสดงสัตว์เลี้ยงตัวอย่างถาวรร่วมด้วย ซึ่งอ่านได้อย่างเดียวและไม่นับรวมในโควต้า
+  const isShowcasePet = (pet: PetProfile) =>
+    IS_DEMO && pet.ownerId !== currentUserId;
+  const currentCount = pets.filter((pet) => !isShowcasePet(pet)).length;
+  const maxQuota = MAX_PETS;
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -235,7 +243,7 @@ export function PetShowcaseList({ initialPets }: PetShowcaseListProps) {
 
       {/* 2. กริดแสดงการ์ดสัตว์เลี้ยงทั้งหมดและปุ่มเพิ่มสัตว์เลี้ยงใหม่ */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {/* การ์ดเส้นประ "เพิ่มสัตว์เลี้ยงใหม่" (แสดงเมื่อยังไม่เต็มโควต้า 3 ตัว) */}
+        {/* การ์ดเส้นประ "เพิ่มสัตว์เลี้ยงใหม่" (แสดงเมื่อยังไม่เต็มโควต้า) */}
         {currentCount < maxQuota && (
           <button
             type="button"
@@ -259,6 +267,7 @@ export function PetShowcaseList({ initialPets }: PetShowcaseListProps) {
           <PetCard
             key={pet.id}
             pet={pet}
+            readOnly={isShowcasePet(pet)}
             onOpenQr={(selected) => setSelectedQrPetId(selected.id)}
             onEdit={(selected) => handleOpenEditModal(selected)}
             onDelete={(id) => handleDeletePet(id)}

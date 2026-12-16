@@ -44,7 +44,8 @@ export default async function ProfileDashboardPage() {
     getMyChatRooms(),
   ]);
 
-  const totalPets = myPets.length;
+  // ไม่นับสัตว์เลี้ยงตัวอย่างของ Demo
+  const totalPets = myPets.filter((pet) => pet.ownerId === user.id).length;
   const activeLostPosts = myPosts.filter(
     (p) => p.status === 'ACTIVE' && p.type === 'LOST',
   ).length;
