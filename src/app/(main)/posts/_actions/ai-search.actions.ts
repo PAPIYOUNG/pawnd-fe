@@ -7,6 +7,7 @@ import {
   AiSearchByImageResult,
   SearchByImageParams,
 } from '@/services/ai.service';
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '@/lib/demo';
 import { PostType } from '@/types/post';
 
 /**
@@ -18,7 +19,6 @@ export interface ActionResponse<T = unknown> {
   error?: string;
 }
 
-const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /**
@@ -39,8 +39,8 @@ export async function searchPostsByImageAction(
       error: 'รองรับเฉพาะไฟล์ JPEG, PNG หรือ WEBP เท่านั้น',
     };
   }
-  if (file.size > MAX_IMAGE_SIZE_BYTES) {
-    return { success: false, error: 'ขนาดไฟล์ต้องไม่เกิน 5MB' };
+  if (file.size > MAX_IMAGE_BYTES) {
+    return { success: false, error: `ขนาดไฟล์ต้องไม่เกิน ${MAX_IMAGE_MB}MB` };
   }
 
   const params: SearchByImageParams = {};

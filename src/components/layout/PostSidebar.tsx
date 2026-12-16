@@ -18,6 +18,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
+import { IS_AI_ANALYSIS_ENABLED, IS_DEMO } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 import { UserProfile } from '@/types/user';
 
@@ -56,11 +57,16 @@ const POST_PORTAL_NAV_ITEMS = [
     label: 'ประกาศของฉัน',
     icon: FileText,
   },
-  {
-    href: '/matches',
-    label: 'สถิติและการจับคู่ AI',
-    icon: Sparkles,
-  },
+  // หน้า /matches ยังเป็นข้อมูลจำลอง จึงซ่อนใน Demo
+  ...(IS_DEMO
+    ? []
+    : [
+        {
+          href: '/matches',
+          label: 'สถิติและการจับคู่ AI',
+          icon: Sparkles,
+        },
+      ]),
   {
     href: '/profile/settings',
     label: 'ตั้งค่าโปรไฟล์',
@@ -179,15 +185,17 @@ export function PostSidebar({ user }: PostSidebarProps) {
             </nav>
 
             {/* แบนเนอร์สีม่วงระบบจับคู่ด้วยภาพถ่าย AI ใน Drawer */}
-            <div className="mt-auto rounded-2xl bg-purple-500/10 p-3.5 border border-purple-500/20 text-purple-950 dark:text-purple-200">
-              <div className="flex items-center gap-1.5 font-bold text-xs text-purple-700 dark:text-purple-300">
-                <Zap className="size-3.5 fill-current" />
-                <span>ระบบจับคู่ด้วยภาพถ่าย AI</span>
+            {IS_AI_ANALYSIS_ENABLED && (
+              <div className="mt-auto rounded-2xl bg-purple-500/10 p-3.5 border border-purple-500/20 text-purple-950 dark:text-purple-200">
+                <div className="flex items-center gap-1.5 font-bold text-xs text-purple-700 dark:text-purple-300">
+                  <Zap className="size-3.5 fill-current" />
+                  <span>ระบบจับคู่ด้วยภาพถ่าย AI</span>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  อัปโหลดรูปภาพที่ชัดเจนเพื่อช่วยให้ AI ตรวจจับลักษณะใบหน้า ลายทาง และสีขนได้แม่นยำขึ้น
+                </p>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                อัปโหลดรูปภาพที่ชัดเจนเพื่อช่วยให้ AI ตรวจจับลักษณะใบหน้า ลายทาง และสีขนได้แม่นยำถึง 94%
-              </p>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -279,20 +287,20 @@ export function PostSidebar({ user }: PostSidebarProps) {
         </nav>
 
         {/* แบนเนอร์สีม่วงระบบจับคู่ด้วยภาพถ่าย AI ด้านล่าง (แสดงเมื่อขยาย) */}
-        {isExpanded ? (
+        {!IS_AI_ANALYSIS_ENABLED ? null : isExpanded ? (
           <div className="mt-auto rounded-3xl bg-purple-500/10 p-4 border border-purple-500/20 text-purple-950 dark:text-purple-200">
             <div className="flex items-center gap-1.5 font-bold text-xs text-purple-700 dark:text-purple-300">
               <Zap className="size-4 fill-current text-purple-600" />
               <span>ระบบจับคู่ด้วยภาพถ่าย AI</span>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              อัปโหลดรูปภาพที่ชัดเจนเพื่อช่วยให้ AI ตรวจจับลักษณะใบหน้า ลายทาง และสีขนของน้องได้อย่างแม่นยำยิ่งขึ้นถึง 94%
+              อัปโหลดรูปภาพที่ชัดเจนเพื่อช่วยให้ AI ตรวจจับลักษณะใบหน้า ลายทาง และสีขนของน้องได้แม่นยำยิ่งขึ้น
             </p>
           </div>
         ) : (
           <div
             className="mt-auto flex size-10 items-center justify-center rounded-2xl bg-purple-500/10 text-purple-600 border border-purple-500/20"
-            title="ระบบจับคู่ด้วยภาพถ่าย AI (แม่นยำ 94%)"
+            title="ระบบจับคู่ด้วยภาพถ่าย AI"
           >
             <Zap className="size-5 fill-current" />
           </div>

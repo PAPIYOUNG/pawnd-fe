@@ -1,6 +1,7 @@
 import { unstable_rethrow } from 'next/navigation';
 
 import { UserProfile } from '@/types/user';
+import { IS_DEMO } from '@/lib/demo';
 import { authFetch } from '@/lib/api/auth-fetch';
 import { MOCK_PETS } from './pet.service';
 
@@ -150,6 +151,8 @@ export async function getCurrentUser(): Promise<UserProfile> {
     // redirect('/login') ใน authFetch จะ throw error พิเศษ (NEXT_REDIRECT)
     // ต้อง rethrow ก่อน ไม่งั้น Next.js จะ redirect ไม่ทำงานและตกลง catch ด้านล่างแทน
     unstable_rethrow(err);
+    // Demo เป็นเว็บจริง ต้องไม่แสดงโปรไฟล์จำลองแทนข้อมูลที่โหลดไม่สำเร็จ
+    if (IS_DEMO) throw err;
     // Fallback เป็น mock data เมื่อ Backend ไม่พร้อมจริงๆ เท่านั้น
     return MOCK_USER_PROFILE;
   }

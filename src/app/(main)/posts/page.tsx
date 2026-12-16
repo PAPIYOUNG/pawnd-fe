@@ -26,6 +26,7 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { IS_AI_ANALYSIS_ENABLED } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 import { getAllPosts, mapPostToLatestItem } from '@/services/post.service';
 
@@ -221,7 +222,7 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
         {/* ปุ่ม CTA อัปโหลดรูปค้นหา และสร้างประกาศ */}
         <div className="flex items-center gap-3">
-          <AiMatchUploadDialog />
+          {IS_AI_ANALYSIS_ENABLED && <AiMatchUploadDialog />}
 
           <Link href="/posts/create">
             <Button className="h-10 rounded-2xl bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98] sm:text-sm">

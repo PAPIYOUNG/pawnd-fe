@@ -15,6 +15,7 @@ import {
   Lock,
 } from 'lucide-react';
 
+import { IS_DEMO } from '@/lib/demo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -322,14 +323,14 @@ export function EditProfileModal({ user }: EditProfileModalProps) {
                     {!isChangingEmail ? (
                       <div className="flex items-center gap-2">
                         <Input value={user.email} disabled className="rounded-2xl" />
-                        <Button
+                        {!IS_DEMO && <Button
                           type="button"
                           variant="outline"
                           onClick={() => setIsChangingEmail(true)}
                           className="h-8 shrink-0 rounded-2xl px-3 text-xs font-semibold"
                         >
                           เปลี่ยนอีเมล
-                        </Button>
+                        </Button>}
                       </div>
                     ) : (
                       <div className="flex flex-col gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5">

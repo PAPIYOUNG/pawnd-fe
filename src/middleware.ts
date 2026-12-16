@@ -1,5 +1,6 @@
 import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
+import { isUnavailableInDemo } from '@/lib/demo';
 
 /**
  * Next.js Edge Middleware สำหรับการป้องกัน Route (Route Protection)
@@ -15,6 +16,11 @@ export default auth((req) => {
     !!req.auth.accessToken &&
     req.auth.error !== 'RefreshAccessTokenError';
   const { pathname } = req.nextUrl;
+
+  // หน้าที่ปิดใน Demo: rewrite ไปยัง path ที่ไม่มีอยู่ เพื่อให้ได้หน้า 404 พร้อม status 404 จริง
+  if (isUnavailableInDemo(pathname)) {
+    return NextResponse.rewrite(new URL('/__unavailable', req.nextUrl.origin));
+  }
 
   // กำหนดรายการเส้นทางที่ต้องผ่านการเข้าสู่ระบบก่อน (Protected Routes)
   const isProtectedRoute =
@@ -48,5 +54,13 @@ export const config = {
     '/posts/create',
     '/chat/:path*',
     '/login',
+    // ต้องตรงกับ UNAVAILABLE_PATHS ใน lib/demo.ts (matcher ต้องเป็นค่าคงที่ตอน build)
+    '/community/:path*',
+    '/admin/:path*',
+    '/register',
+    '/forgot-password',
+    '/reset-password',
+    '/matches/:path*',
+    '/posts/ai-matched',
   ],
 };
