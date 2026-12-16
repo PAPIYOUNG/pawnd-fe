@@ -53,8 +53,12 @@ import {
   type GeocodingSearchResult,
 } from '@/services/geocoding.service';
 import {
+  IS_AI_ANALYSIS_ENABLED,
+  IS_DEMO,
+  IS_POST_IMAGE_REQUIRED,
   MAX_IMAGE_BYTES,
   MAX_IMAGE_MB,
+  MAX_IMAGES_PER_ITEM,
   MAX_TOTAL_IMAGE_BYTES,
   MAX_TOTAL_IMAGE_MESSAGE,
 } from '@/lib/demo';
@@ -69,7 +73,7 @@ const AI_IMAGE_MAX_DIMENSION = 768;
 const AI_IMAGE_MIN_DIMENSION = 384;
 const AI_IMAGE_MAX_DATA_URL_BYTES = 72 * 1024;
 const AI_IMAGE_JPEG_QUALITY_STEPS = [0.72, 0.58, 0.46, 0.36];
-const MAX_POST_IMAGES = 3;
+const MAX_POST_IMAGES = MAX_IMAGES_PER_ITEM;
 const ALLOWED_POST_IMAGE_TYPES = new Set([
   'image/jpeg',
   'image/png',
@@ -592,7 +596,7 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
     const currentImageCount = images.length + (profileImageUrl ? 1 : 0);
     const remainingSlots = MAX_POST_IMAGES - currentImageCount;
     if (remainingSlots <= 0) {
-      notify('อัปโหลดรูปภาพได้สูงสุด 3 รูป');
+      notify(`อัปโหลดรูปภาพได้สูงสุด ${MAX_POST_IMAGES} รูป`);
       return;
     }
 
@@ -635,7 +639,7 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
       feedback.push(`แต่ละไฟล์ต้องมีขนาดไม่เกิน ${MAX_IMAGE_MB} MB`);
     if (exceedsTotal) feedback.push(MAX_TOTAL_IMAGE_MESSAGE);
     if (validFiles.length > filesToAdd.length) {
-      feedback.push('อัปโหลดรูปภาพได้สูงสุด 3 รูป');
+      feedback.push(`อัปโหลดรูปภาพได้สูงสุด ${MAX_POST_IMAGES} รูป`);
     }
     if (feedback.length > 0) notify(feedback.join(' '));
   };
@@ -779,7 +783,11 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
         return;
       }
 
-      if (imageFiles.length === 0 && !profileImageUrl) {
+      if (
+        IS_POST_IMAGE_REQUIRED &&
+        imageFiles.length === 0 &&
+        !profileImageUrl
+      ) {
         notify('กรุณาอัปโหลดรูปภาพอย่างน้อย 1 รูปก่อนตรวจสอบประกาศ');
         return;
       }
@@ -826,7 +834,11 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
       const selectedFiles = imageFiles;
       const includeProfileImage = Boolean(profileImageUrl && selectedPetId);
 
-      if (selectedFiles.length === 0 && !profileImageUrl) {
+      if (
+        IS_POST_IMAGE_REQUIRED &&
+        selectedFiles.length === 0 &&
+        !profileImageUrl
+      ) {
         notify('กรุณาอัปโหลดรูปภาพอย่างน้อย 1 รูปก่อนเผยแพร่ประกาศ');
         return;
       }
@@ -1510,7 +1522,7 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
                   คลิกเพื่ออัปโหลดรูปภาพ
                 </span>
                 <span className="mt-1 text-xs text-muted-foreground">
-                  อัปโหลดได้สูงสุด 3 รูป (ไฟล์ JPG, PNG, WEBP ขนาดไม่เกิน{' '}
+                  อัปโหลดได้สูงสุด {MAX_POST_IMAGES} รูป (ไฟล์ JPG, PNG, WEBP ขนาดไม่เกิน{' '}
                   {MAX_IMAGE_MB} MB/ไฟล์)
                 </span>
               </div>
@@ -1594,19 +1606,21 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
               </div>
 
               {/* ปุ่ม AI วิเคราะห์สายพันธุ์และลักษณะสีขน */}
-              <button
-                type="button"
-                onClick={handleAiAnalyzeImage}
-                disabled={isAnalyzingAi}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-purple-300 bg-purple-100/70 py-3 text-xs font-bold text-purple-800 shadow-2xs transition-all hover:bg-purple-100 active:scale-95 disabled:opacity-50 sm:text-sm dark:border-purple-800 dark:bg-purple-950/50 dark:text-purple-300"
-              >
-                <Sparkles className="size-4 text-purple-600 dark:text-purple-400" />
-                <span>
-                  {isAnalyzingAi
-                    ? 'กำลังวิเคราะห์ภาพถ่าย...'
-                    : '✨ AI วิเคราะห์สายพันธุ์และลักษณะสีขน'}
-                </span>
-              </button>
+              {IS_AI_ANALYSIS_ENABLED && (
+                <button
+                  type="button"
+                  onClick={handleAiAnalyzeImage}
+                  disabled={isAnalyzingAi}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-purple-300 bg-purple-100/70 py-3 text-xs font-bold text-purple-800 shadow-2xs transition-all hover:bg-purple-100 active:scale-95 disabled:opacity-50 sm:text-sm dark:border-purple-800 dark:bg-purple-950/50 dark:text-purple-300"
+                >
+                  <Sparkles className="size-4 text-purple-600 dark:text-purple-400" />
+                  <span>
+                    {isAnalyzingAi
+                      ? 'กำลังวิเคราะห์ภาพถ่าย...'
+                      : '✨ AI วิเคราะห์สายพันธุ์และลักษณะสีขน'}
+                  </span>
+                </button>
+              )}
             </div>
 
             {/* ฝั่งขวา: ข้อมูลรายละเอียดสัตว์เลี้ยง */}
@@ -1798,19 +1812,21 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
                     ลักษณะเด่น / ข้อมูลเพิ่มเติม{' '}
                     <span className="text-destructive">*</span>
                   </Label>
-                  <button
-                    type="button"
-                    onClick={handleAiGenerateDescription}
-                    disabled={isGeneratingDesc}
-                    className="flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-700 hover:bg-purple-200 dark:bg-purple-950 dark:text-purple-300"
-                  >
-                    <Wand2 className="size-3" />
-                    <span>
-                      {isGeneratingDesc
-                        ? 'กำลังเขียน...'
-                        : '✨ AI ช่วยเขียนคำบรรยาย'}
-                    </span>
-                  </button>
+                  {IS_AI_ANALYSIS_ENABLED && (
+                    <button
+                      type="button"
+                      onClick={handleAiGenerateDescription}
+                      disabled={isGeneratingDesc}
+                      className="flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-700 hover:bg-purple-200 dark:bg-purple-950 dark:text-purple-300"
+                    >
+                      <Wand2 className="size-3" />
+                      <span>
+                        {isGeneratingDesc
+                          ? 'กำลังเขียน...'
+                          : '✨ AI ช่วยเขียนคำบรรยาย'}
+                      </span>
+                    </button>
+                  )}
                 </div>
                 <textarea
                   {...register('distinctiveFeatures')}
@@ -2036,11 +2052,14 @@ export function CreatePostForm({ initialPets }: CreatePostFormProps) {
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-xs sm:text-sm text-emerald-900 dark:text-emerald-300">
-                ระบบพร้อมกระจายประกาศและเปิดใช้งาน AI Smart Matching
+                {IS_DEMO
+                  ? 'พร้อมสร้างประกาศตัวอย่าง'
+                  : 'ระบบพร้อมกระจายประกาศและเปิดใช้งาน AI Smart Matching'}
               </span>
               <p className="text-xs text-muted-foreground">
-                เมื่อกดยืนยัน ประกาศจะขึ้นบนหน้าฟีด แผนที่เรียลไทม์
-                และเริ่มสแกนจับคู่กับสัตว์เลี้ยงที่พบเห็นทันที
+                {IS_DEMO
+                  ? 'ประกาศใน Demo เห็นได้จากแดชบอร์ดหรือลิงก์โดยตรงเท่านั้น ไม่ขึ้นบนหน้าฟีดและแผนที่ และจะถูกลบใน 24 ชั่วโมง'
+                  : 'เมื่อกดยืนยัน ประกาศจะขึ้นบนหน้าฟีด แผนที่เรียลไทม์ และเริ่มสแกนจับคู่กับสัตว์เลี้ยงที่พบเห็นทันที'}
               </p>
             </div>
           </div>

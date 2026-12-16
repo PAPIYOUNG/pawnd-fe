@@ -18,7 +18,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-import { IS_DEMO } from '@/lib/demo';
+import { IS_AI_ANALYSIS_ENABLED, IS_DEMO } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 import { UserProfile } from '@/types/user';
 
@@ -185,15 +185,17 @@ export function PostSidebar({ user }: PostSidebarProps) {
             </nav>
 
             {/* แบนเนอร์สีม่วงระบบจับคู่ด้วยภาพถ่าย AI ใน Drawer */}
-            <div className="mt-auto rounded-2xl bg-purple-500/10 p-3.5 border border-purple-500/20 text-purple-950 dark:text-purple-200">
-              <div className="flex items-center gap-1.5 font-bold text-xs text-purple-700 dark:text-purple-300">
-                <Zap className="size-3.5 fill-current" />
-                <span>ระบบจับคู่ด้วยภาพถ่าย AI</span>
+            {IS_AI_ANALYSIS_ENABLED && (
+              <div className="mt-auto rounded-2xl bg-purple-500/10 p-3.5 border border-purple-500/20 text-purple-950 dark:text-purple-200">
+                <div className="flex items-center gap-1.5 font-bold text-xs text-purple-700 dark:text-purple-300">
+                  <Zap className="size-3.5 fill-current" />
+                  <span>ระบบจับคู่ด้วยภาพถ่าย AI</span>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  อัปโหลดรูปภาพที่ชัดเจนเพื่อช่วยให้ AI ตรวจจับลักษณะใบหน้า ลายทาง และสีขนได้แม่นยำขึ้น
+                </p>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                อัปโหลดรูปภาพที่ชัดเจนเพื่อช่วยให้ AI ตรวจจับลักษณะใบหน้า ลายทาง และสีขนได้แม่นยำขึ้น
-              </p>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -285,7 +287,7 @@ export function PostSidebar({ user }: PostSidebarProps) {
         </nav>
 
         {/* แบนเนอร์สีม่วงระบบจับคู่ด้วยภาพถ่าย AI ด้านล่าง (แสดงเมื่อขยาย) */}
-        {isExpanded ? (
+        {!IS_AI_ANALYSIS_ENABLED ? null : isExpanded ? (
           <div className="mt-auto rounded-3xl bg-purple-500/10 p-4 border border-purple-500/20 text-purple-950 dark:text-purple-200">
             <div className="flex items-center gap-1.5 font-bold text-xs text-purple-700 dark:text-purple-300">
               <Zap className="size-4 fill-current text-purple-600" />

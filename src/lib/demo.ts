@@ -13,6 +13,16 @@ export const MAX_TOTAL_IMAGE_BYTES = IS_DEMO ? 4 * 1024 * 1024 : Infinity;
 export const MAX_TOTAL_IMAGE_MESSAGE =
   'รูปทั้งหมดรวมกันต้องมีขนาดไม่เกิน 4 MB ในโหมด Demo';
 
+/** จำนวนรูปสูงสุดต่อประกาศหรือสัตว์เลี้ยง ใน Demo เท่ากับโควต้าอัปโหลดรวมของ session */
+export const MAX_IMAGES_PER_ITEM = IS_DEMO ? 2 : 3;
+
+/** Demo อัปโหลดได้น้อยกว่าจำนวนประกาศ จึงต้องสร้างประกาศโดยไม่มีรูปได้ */
+export const IS_POST_IMAGE_REQUIRED = !IS_DEMO;
+
+/** ปุ่ม AI ที่วิเคราะห์ภาพ จะแสดงใน Demo เมื่อ Backend เปิด DEMO_AI_ENABLED แล้วเท่านั้น */
+export const IS_AI_ANALYSIS_ENABLED =
+  !IS_DEMO || process.env.NEXT_PUBLIC_DEMO_AI_ENABLED === 'true';
+
 export const MAX_PETS = IS_DEMO ? 2 : 3;
 
 export const AI_IMAGE_GENERATION_DISABLED_MESSAGE =

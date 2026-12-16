@@ -2,7 +2,7 @@ import { Info } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
 
 import { authFetch } from '@/lib/api/auth-fetch';
-import { IS_DEMO, MAX_IMAGE_MB } from '@/lib/demo';
+import { IS_AI_ANALYSIS_ENABLED, IS_DEMO, MAX_IMAGE_MB } from '@/lib/demo';
 
 interface Usage {
   used: number;
@@ -17,8 +17,8 @@ interface DemoUsageResponse {
 const USAGE_LABELS = [
   ['posts', 'ประกาศหาย + พบ'],
   ['pets', 'โปรไฟล์สัตว์เลี้ยง'],
-  ['uploads', 'อัปโหลดรูป'],
-  ['ai', 'วิเคราะห์ภาพ AI'],
+  ['uploads', 'อัปโหลดรูป (รวมเปลี่ยนรูป)'],
+  ...(IS_AI_ANALYSIS_ENABLED ? ([['ai', 'วิเคราะห์ภาพ AI']] as const) : []),
   ['chatMessages', 'ข้อความแชท'],
 ] as const;
 

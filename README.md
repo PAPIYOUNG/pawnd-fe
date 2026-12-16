@@ -10,8 +10,9 @@ Web app of PAWND, a lost & found platform for pets in Thailand. The API lives in
 Without signing in: browse and search lost and found posts, see them on a map, open a post
 and its timeline, download a flyer PDF, and view a pet's public QR profile.
 
-With the demo account: create posts and pet profiles, upload photos, fill in details from a
-photo with AI, search by photo, review AI matches, generate QR tags, and chat with post owners.
+With the demo account: create posts and pet profiles, upload photos, review matches, generate
+QR tags, and chat with post owners. Filling in details from a photo and searching by photo use
+an AI provider and appear only when live AI is enabled.
 
 Not available in the public demo: community posts and the AI match overview page (unfinished),
 AI avatar generation (paid model, sample images are shown instead), the admin area,
@@ -31,6 +32,7 @@ pnpm dev
 | `NEXT_PUBLIC_PAWND_API_URL` | API URL used by the browser                                    |
 | `AUTH_SECRET`               | Session encryption secret (`openssl rand -base64 32`)          |
 | `NEXT_PUBLIC_DEMO_MODE`     | `true` for the public demo. Use together with the API's `DEMO_MODE` |
+| `NEXT_PUBLIC_DEMO_AI_ENABLED` | `true` shows the AI photo tools in the demo. Use together with the API's `DEMO_AI_ENABLED` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_LINE_CHANNEL_ID` | Only needed outside demo mode |
 
 ## Public demo mode

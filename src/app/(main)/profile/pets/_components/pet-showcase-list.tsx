@@ -1,17 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Heart, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 
-import { PetProfile, PetQrCode, CreatePetDto, PetImage } from '@/types/pet';
+import { PetProfile, PetQrCode, CreatePetDto } from '@/types/pet';
 import { PetCard } from './pet-card';
 import { PetQrModal } from './pet-qr-modal';
 import { PetFormModal } from './pet-form-modal';
 import { Button } from '@/components/ui/button';
 import { IS_DEMO, MAX_PETS } from '@/lib/demo';
 import { cn } from '@/lib/utils';
-import { createPetAction, updatePetAction, deletePetAction, uploadPetImagesAction } from '../_actions/pet.actions';
+import {
+  createPetAction,
+  deletePetAction,
+  savePetImagesAction,
+  updatePetAction,
+  type PetImageChanges,
+} from '../_actions/pet.actions';
 
 interface PetShowcaseListProps {
   initialPets: PetProfile[];
@@ -23,7 +29,7 @@ interface PetShowcaseListProps {
  * - ส่วนแสดงรายการสัตว์เลี้ยงทั้งหมดของผู้ใช้งาน (Pet Showcase List)
  * - จัดแสดงผลในรูปแบบ Grid 3 คอลัมน์บน Desktop (1 คอลัมน์บน Mobile)
  * - การ์ดเส้นประ "เพิ่มสัตว์เลี้ยงใหม่" จัดวางรวมใน Grid เดียวกันอย่างสมดุล
- * - เชื่อมต่อ Backend จริงผ่าน Server Actions (createPetAction, updatePetAction, deletePetAction, uploadPetImagesAction)
+ * - เชื่อมต่อ Backend จริงผ่าน Server Actions (createPetAction, updatePetAction, deletePetAction, savePetImagesAction)
  */
 export function PetShowcaseList({
   initialPets,
@@ -40,6 +46,8 @@ export function PetShowcaseList({
   const [isLoading, setIsLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
   // ซิงค์ state pets เมื่อ initialPets จาก Server Component มีการเปลี่ยนแปลงตามคำแนะนำของ React
   const [prevInitialPets, setPrevInitialPets] = useState(initialPets);
   if (initialPets !== prevInitialPets) {
@@ -49,8 +57,13 @@ export function PetShowcaseList({
 
   // แสดงผล Feedback เป็นเวลา 4 วินาทีแล้วเคลียร์
   const triggerFeedback = (type: 'success' | 'error', message: string) => {
+    // ยกเลิกตัวจับเวลาเดิม ไม่ให้ลบข้อความใหม่ก่อนเวลา และให้ข้อผิดพลาดอยู่นานพอที่จะอ่าน
+    clearTimeout(feedbackTimerRef.current);
     setFeedback({ type, message });
-    setTimeout(() => setFeedback(null), 4000);
+    feedbackTimerRef.current = setTimeout(
+      () => setFeedback(null),
+      type === 'error' ? 8000 : 4000,
+    );
   };
 
   // เปิด Modal เพิ่มสัตว์เลี้ยงใหม่
@@ -67,79 +80,63 @@ export function PetShowcaseList({
 
   // จัดการการส่งข้อมูลฟอร์ม (สร้างใหม่ หรือ อัปเดตผ่าน Backend จริง + อัปโหลดรูปภาพไป Cloudinary อัตโนมัติ)
   const handleSavePet = async (
-    data: CreatePetDto & { images?: PetImage[]; files?: File[] }
+    data: CreatePetDto,
+    files: File[],
+    imageChanges: PetImageChanges,
   ) => {
     setIsLoading(true);
     setFeedback(null);
 
     try {
-      if (selectedPetForEdit) {
-        // แก้ไขสัตว์เลี้ยงเดิมผ่าน Server Action
-        const res = await updatePetAction(selectedPetForEdit.id, data);
-        if (res.success && res.data) {
-          const updatedPet = { ...res.data };
-
-          // ถ้ามีไฟล์รูปภาพใหม่ ให้อัปโหลดต่อไปยัง Cloudinary
-          if (data.files && data.files.length > 0) {
-            const formData = new FormData();
-            data.files.forEach((f) => formData.append('images', f));
-            const uploadRes = await uploadPetImagesAction(selectedPetForEdit.id, formData);
-            if (uploadRes.success && uploadRes.data) {
-              const uploadData = uploadRes.data as { images?: PetImage[] };
-              if (uploadData.images && uploadData.images.length > 0) {
-                updatedPet.profileImageUrl = uploadData.images[0].imageUrl;
-                updatedPet.images = uploadData.images;
-              }
-            }
-          }
-
-          setPets((prev) =>
-            prev.map((p) => (p.id === selectedPetForEdit.id ? updatedPet : p))
-          );
-          router.refresh();
-          triggerFeedback('success', `อัปเดตข้อมูลของ "${data.name}" เรียบร้อยแล้ว`);
-        } else {
-          triggerFeedback('error', res.error || 'ไม่สามารถอัปเดตข้อมูลสัตว์เลี้ยงได้');
-        }
-      } else {
-        // 1. เพิ่มสัตว์เลี้ยงใหม่ผ่าน Server Action
-        const res = await createPetAction(data);
-        if (res.success && res.data) {
-          const finalPet = { ...res.data };
-
-          // 2. ถ้ามีไฟล์รูปภาพที่ผู้ใช้เลือก ให้อัปโหลดไปยัง Cloudinary อัตโนมัติทันที
-          if (data.files && data.files.length > 0) {
-            console.log('[PetShowcase] Uploading', data.files.length, 'files for pet:', res.data.id);
-            const formData = new FormData();
-            data.files.forEach((f) => formData.append('images', f));
-            const uploadRes = await uploadPetImagesAction(res.data.id, formData);
-            if (uploadRes.success && uploadRes.data) {
-              console.log('[PetShowcase] Images uploaded successfully:', uploadRes.data);
-              const uploadData = uploadRes.data as { images?: PetImage[] };
-              if (uploadData.images && uploadData.images.length > 0) {
-                // อัปเดตรูปภาพจริงจาก Cloudinary ให้ finalPet ทันที ไม่ปล่อยให้ตกเป็นรูป mockup
-                finalPet.profileImageUrl = uploadData.images[0].imageUrl;
-                finalPet.images = uploadData.images;
-              }
-            } else {
-              console.warn('[PetShowcase] Image upload failed:', uploadRes.error);
-              triggerFeedback('error', `บันทึกข้อมูล "${data.name}" สำเร็จ แต่อัปโหลดรูปภาพไม่สำเร็จ: ${uploadRes.error}`);
-              setPets((prev) => [finalPet, ...prev]);
-              router.refresh();
-              setIsLoading(false);
-              return;
-            }
-          }
-
-          // แสดงการ์ดสัตว์เลี้ยงพร้อมรูปภาพจริงบนหน้าจอทันที
-          setPets((prev) => [finalPet, ...prev]);
-          router.refresh();
-          triggerFeedback('success', `เพิ่ม "${data.name}" เข้าสู่โปรไฟล์เรียบร้อยแล้ว`);
-        } else {
-          triggerFeedback('error', res.error || 'ไม่สามารถเพิ่มสัตว์เลี้ยงได้');
-        }
+      const petToEdit = selectedPetForEdit;
+      const res = petToEdit
+        ? await updatePetAction(petToEdit.id, data)
+        : await createPetAction(data);
+      if (!res.success || !res.data) {
+        triggerFeedback('error', res.error || 'ไม่สามารถบันทึกข้อมูลสัตว์เลี้ยงได้');
+        return;
       }
 
+      // ข้อมูลที่ตอบกลับจากการแก้ไขไม่มีรูปภาพ จึงต้องรวมกับข้อมูลเดิม
+      let savedPet: PetProfile = { ...petToEdit, ...res.data };
+      let imageError: string | undefined;
+
+      const hasImageChanges =
+        files.length > 0 ||
+        imageChanges.removedImageIds.length > 0 ||
+        imageChanges.mainImageId !== undefined;
+      if (hasImageChanges) {
+        const formData = new FormData();
+        files.forEach((file) => formData.append('images', file));
+        const imageRes = await savePetImagesAction(
+          savedPet.id,
+          imageChanges,
+          formData,
+        );
+        savedPet = { ...savedPet, ...imageRes.data };
+        imageError = imageRes.error;
+      }
+
+      setPets((prev) =>
+        petToEdit
+          ? prev.map((pet) => (pet.id === petToEdit.id ? savedPet : pet))
+          : [savedPet, ...prev],
+      );
+      router.refresh();
+
+      if (imageError) {
+        triggerFeedback(
+          'error',
+          `บันทึกข้อมูล "${data.name}" สำเร็จ แต่บันทึกรูปภาพไม่สำเร็จ: ${imageError}`,
+        );
+      } else {
+        triggerFeedback(
+          'success',
+          petToEdit
+            ? `อัปเดตข้อมูลของ "${data.name}" เรียบร้อยแล้ว`
+            : `เพิ่ม "${data.name}" เข้าสู่โปรไฟล์เรียบร้อยแล้ว`,
+        );
+      }
     } catch {
       triggerFeedback('error', 'เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์');
     } finally {

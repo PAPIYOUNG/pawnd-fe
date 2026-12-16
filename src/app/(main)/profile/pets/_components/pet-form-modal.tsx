@@ -9,8 +9,13 @@ import { X, PawPrint } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MAX_TOTAL_IMAGE_BYTES, MAX_TOTAL_IMAGE_MESSAGE } from '@/lib/demo';
+import {
+  MAX_IMAGES_PER_ITEM,
+  MAX_TOTAL_IMAGE_BYTES,
+  MAX_TOTAL_IMAGE_MESSAGE,
+} from '@/lib/demo';
 import { PetProfile, CreatePetDto, PetImage } from '@/types/pet';
+import type { PetImageChanges } from '../_actions/pet.actions';
 import { PetImageGallery } from './pet-image-gallery';
 
 // Schema ตรวจสอบความถูกต้องของฟอร์มสัตว์เลี้ยงด้วย Zod
@@ -32,7 +37,11 @@ interface PetFormModalProps {
   isOpen: boolean;
   petToEdit?: PetProfile | null;
   onClose: () => void;
-  onSubmitPet: (data: CreatePetDto & { images?: PetImage[]; files?: File[] }) => void;
+  onSubmitPet: (
+    data: CreatePetDto,
+    files: File[],
+    imageChanges: PetImageChanges,
+  ) => void;
 }
 
 /**
@@ -53,27 +62,15 @@ export function PetFormModal({
   const isEditing = !!petToEdit;
 
   // State เก็บไฟล์รูปภาพจริงสำหรับอัปโหลดขึ้น Cloudinary
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  // ผูกกับ id ของรูปตัวอย่าง เพื่อไม่ให้สลับกับรูปเดิมที่บันทึกไว้แล้ว
+  const [selectedFiles, setSelectedFiles] = useState<
+    Array<{ id: string; file: File }>
+  >([]);
 
   // State จัดการรูปภาพสัตว์เลี้ยงในฟอร์ม (จำลอง Image List)
-  const [petImages, setPetImages] = useState<PetImage[]>(() => {
-
-    if (!petToEdit) return [];
-    return petToEdit.images && petToEdit.images.length > 0
-      ? petToEdit.images
-      : [
-          {
-            id: `img-1-${petToEdit.id}`,
-            petId: petToEdit.id,
-            imageUrl:
-              petToEdit.profileImageUrl ||
-              'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=400&auto=format&fit=crop',
-            isProfile: true,
-            sortOrder: 0,
-            createdAt: new Date().toISOString(),
-          },
-        ];
-  });
+  const [petImages, setPetImages] = useState<PetImage[]>(
+    () => petToEdit?.images ?? [],
+  );
   const [mainProfileImageUrl, setMainProfileImageUrl] = useState<string | null>(
     () => petToEdit?.profileImageUrl || petImages[0]?.imageUrl || null
   );
@@ -103,37 +100,37 @@ export function PetFormModal({
 
   // จัดการเมื่อมีการเลือกไฟล์รูปภาพใหม่
   const handleUploadImages = (files: FileList) => {
-    const fileArray = Array.from(files);
-    const totalBytes = [...selectedFiles, ...fileArray].reduce(
-      (sum, file) => sum + file.size,
+    const remainingSlots = MAX_IMAGES_PER_ITEM - petImages.length;
+    const added = Array.from(files)
+      .slice(0, remainingSlots)
+      .map((file, index) => ({
+        id: `img-new-${Date.now()}-${index}`,
+        file,
+      }));
+    const totalBytes = [...selectedFiles, ...added].reduce(
+      (sum, { file }) => sum + file.size,
       0,
     );
     if (totalBytes > MAX_TOTAL_IMAGE_BYTES) {
       alert(MAX_TOTAL_IMAGE_MESSAGE);
       return;
     }
-    setSelectedFiles((prev) => [...prev, ...fileArray].slice(0, 3));
 
-    const newImgs: PetImage[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const fakeUrl = URL.createObjectURL(file);
-      const isFirst = petImages.length === 0 && i === 0;
-
-      newImgs.push({
-        id: `img-new-${Date.now()}-${i}`,
+    const updated = [
+      ...petImages,
+      ...added.map(({ id, file }, index) => ({
+        id,
         petId: petToEdit?.id || 'temp',
-        imageUrl: fakeUrl,
-        isProfile: isFirst,
-        sortOrder: petImages.length + i,
+        imageUrl: URL.createObjectURL(file),
+        isProfile: petImages.length === 0 && index === 0,
+        sortOrder: petImages.length + index,
         createdAt: new Date().toISOString(),
-      });
-    }
-
-    const updated = [...petImages, ...newImgs].slice(0, 3);
+      })),
+    ];
+    setSelectedFiles((prev) => [...prev, ...added]);
     setPetImages(updated);
 
-    if (!mainProfileImageUrl && updated.length > 0) {
+    if (petImages.length === 0 && updated.length > 0) {
       setMainProfileImageUrl(updated[0].imageUrl);
       setValue('profileImageUrl', updated[0].imageUrl);
     }
@@ -156,16 +153,21 @@ export function PetFormModal({
 
   // ลบรูปภาพออกจากแกลเลอรี
   const handleDeleteImage = (imageId: string) => {
-    const targetIdx = petImages.findIndex((img) => img.id === imageId);
-    if (targetIdx !== -1) {
-      setSelectedFiles((prev) => prev.filter((_, idx) => idx !== targetIdx));
-    }
+    const wasMain = petImages.some(
+      (img) =>
+        img.id === imageId &&
+        (img.isProfile || img.imageUrl === mainProfileImageUrl),
+    );
+    setSelectedFiles((prev) => prev.filter(({ id }) => id !== imageId));
     const remaining = petImages.filter((img) => img.id !== imageId);
-    setPetImages(remaining);
+    if (!wasMain) {
+      setPetImages(remaining);
+      return;
+    }
+    setPetImages(remaining.map((img, index) => ({ ...img, isProfile: index === 0 })));
 
     // ถ้าลบรูปหลัก ให้เลื่อนรูปแรกที่เหลือเป็นรูปหลักแทนตามกฎของ Backend
     if (remaining.length > 0) {
-      remaining[0].isProfile = true;
       setMainProfileImageUrl(remaining[0].imageUrl);
       setValue('profileImageUrl', remaining[0].imageUrl);
     } else {
@@ -175,18 +177,28 @@ export function PetFormModal({
   };
 
   const handleFormSubmit = (data: PetFormData) => {
-    const finalProfileImage =
-      mainProfileImageUrl ||
-      (data.type === 'DOG'
-        ? 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?q=80&w=400&auto=format&fit=crop'
-        : 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=400&auto=format&fit=crop');
+    const originalImages = petToEdit?.images ?? [];
+    const keptIds = new Set(petImages.map((img) => img.id));
+    const mainImage = petImages.find((img) => img.isProfile);
+    const mainFileIndex = selectedFiles.findIndex(
+      ({ id }) => id === mainImage?.id,
+    );
+    const originalMain = originalImages.find((img) => img.isProfile);
 
-    onSubmitPet({
-      ...data,
-      profileImageUrl: finalProfileImage,
-      images: petImages.length > 0 ? petImages : undefined,
-      files: selectedFiles.length > 0 ? selectedFiles : undefined,
-    });
+    onSubmitPet(
+      data,
+      selectedFiles.map(({ file }) => file),
+      {
+        existingCount: originalImages.length,
+        removedImageIds: originalImages
+          .filter((img) => !keptIds.has(img.id))
+          .map((img) => img.id),
+        ...(mainFileIndex >= 0
+          ? { mainFileIndex }
+          : mainImage &&
+            mainImage.id !== originalMain?.id && { mainImageId: mainImage.id }),
+      },
+    );
     reset();
     setSelectedFiles([]);
     onClose();
@@ -233,7 +245,7 @@ export function PetFormModal({
             <PetImageGallery
               images={petImages}
               profileImageUrl={mainProfileImageUrl}
-              maxImages={3}
+              maxImages={MAX_IMAGES_PER_ITEM}
               onUploadImages={handleUploadImages}
               onSetProfileImage={handleSetProfileImage}
               onDeleteImage={handleDeleteImage}

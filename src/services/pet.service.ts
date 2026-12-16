@@ -1,6 +1,6 @@
 import { unstable_rethrow } from 'next/navigation';
 
-import { PetProfile, PetQrCode, PublicPetProfile } from '@/types/pet';
+import { PetImage, PetProfile, PetQrCode, PublicPetProfile } from '@/types/pet';
 import { authFetch } from '@/lib/api/auth-fetch';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { ApiError } from '@/lib/api/api-error';
@@ -254,12 +254,36 @@ export async function deletePet(id: string): Promise<void> {
 export async function uploadPetImages(
   petId: string,
   files: File[]
-): Promise<unknown> {
+): Promise<PetImage[]> {
   const formData = new FormData();
   files.forEach((file) => formData.append('images', file));
 
-  return authFetch(`/pets/${petId}/images`, {
-    method: 'POST',
-    body: formData as unknown as Record<string, unknown>,
+  const { images } = await authFetch<{ images: PetImage[] }>(
+    `/pets/${petId}/images`,
+    {
+      method: 'POST',
+      body: formData as unknown as Record<string, unknown>,
+    },
+  );
+  return images;
+}
+
+/** ลบรูปของสัตว์เลี้ยง (Backend ลบไฟล์บน Cloudinary และเลื่อนรูปหลักให้เอง) */
+export async function deletePetImage(
+  petId: string,
+  imageId: string,
+): Promise<void> {
+  await authFetch<void>(`/pets/${petId}/images/${imageId}`, {
+    method: 'DELETE',
+  });
+}
+
+/** ตั้งรูปหลักของสัตว์เลี้ยง */
+export async function setPetProfileImage(
+  petId: string,
+  imageId: string,
+): Promise<void> {
+  await authFetch<void>(`/pets/${petId}/images/${imageId}/set-profile`, {
+    method: 'PATCH',
   });
 }
