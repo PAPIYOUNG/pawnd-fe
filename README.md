@@ -1,5 +1,7 @@
 # PAWND Web
 
+**Live demo:** https://pawnd-delta.vercel.app (no sign-up)
+
 Web app of PAWND, a lost & found platform for pets in Thailand. The API lives in the
 `pawnd-be` repository.
 
