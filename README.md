@@ -1,50 +1,99 @@
-# PAWND Web
+# 🐾 PAWND — Lost & Found Pet Platform
 
-**Live demo:** https://pawnd-delta.vercel.app (no sign-up)
+**Connecting people. Reuniting pets. Bringing them home.**
 
-Web app of PAWND, a lost & found platform for pets in Thailand. The API lives in the
-`pawnd-be` repository.
+PAWND is a full-stack web application designed to help reunite lost pets with their owners through technology, community collaboration, and intelligent matching.
 
-**Stack:** Next.js 16 · React 19 · Tailwind CSS 4 · Auth.js · Leaflet · Socket.IO
+The platform provides a centralized space where pet owners can report missing pets, share information, connect with people who have found animals, and communicate in real time.
 
-## What you can do
+## Live Demo
 
-Without signing in: browse and search lost and found posts, see them on a map, open a post
-and its timeline, download a flyer PDF, and view a pet's public QR profile.
+Explore the platform and experience its core features.
 
-With the demo account: create posts and pet profiles, upload photos, review matches, generate
-QR tags, and chat with post owners. Filling in details from a photo and searching by photo use
-an AI provider and appear only when live AI is enabled.
+- **Website:** https://pawnd-delta.vercel.app
+- **Backend Repository:** https://github.com/PAPIYOUNG/pawnd-be
+- **Frontend Repository:** https://github.com/PAPIYOUNG/pawnd-fe
 
-Not available in the public demo: community posts and the AI match overview page (unfinished),
-AI avatar generation (paid model, sample images are shown instead), the admin area,
-registration, and password or account changes.
+## Key Features
 
-## Run locally
+- **Lost & Found Reports** — Create and browse missing and found pet reports.
+- **Pet Profiles** — Manage pet information, photos, and identification details.
+- **QR Code Identification** — Generate QR codes for pet identification.
+- **Location-Based Search** — Share and explore pet sighting locations.
+- **AI-Powered Matching** — Support pet matching through image and vector similarity.
+- **Real-Time Chat** — Connect pet owners and finders through instant messaging.
+- **Community Engagement** — Share information and interact with other pet lovers.
+- **Authentication & Authorization** — Secure user access and account management.
 
-```bash
-pnpm install
-cp .env.example .env.local   # then fill in the values
-pnpm dev
-```
+## Technology Stack
 
-| Variable                    | Purpose                                                        |
-| --------------------------- | -------------------------------------------------------------- |
-| `API_URL`                   | API URL used by the server                                     |
-| `NEXT_PUBLIC_PAWND_API_URL` | API URL used by the browser                                    |
-| `AUTH_SECRET`               | Session encryption secret (`openssl rand -base64 32`)          |
-| `NEXT_PUBLIC_DEMO_MODE`     | `true` for the public demo. Use together with the API's `DEMO_MODE` |
-| `NEXT_PUBLIC_DEMO_AI_ENABLED` | `true` shows the AI photo tools in the demo. Use together with the API's `DEMO_AI_ENABLED` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_LINE_CHANNEL_ID` | Only needed outside demo mode |
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript, Tailwind CSS |
+| Backend | NestJS, Node.js, TypeScript |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| AI & Vector Search | OpenRouter, pgvector |
+| Real-Time Communication | Socket.IO |
+| Image Storage | Cloudinary |
+| Containerization | Docker |
+| Frontend Deployment | Vercel |
+| Backend Deployment | Railway |
 
-## Public demo mode
+## Engineering Highlights
 
-`NEXT_PUBLIC_DEMO_MODE=true` replaces the sign-in form with a one-click demo account, hides
-unfinished features, returns 404 for their URLs, and shows how much of the demo quota is used.
-The list of hidden pages is in `src/lib/demo.ts`. These are interface changes only: the API
-enforces the limits itself.
+PAWND demonstrates practical software engineering concepts through the development of a real-world application:
 
-## Deploy to Vercel
+- Modular backend architecture
+- RESTful API design
+- Relational database design
+- Authentication and authorization
+- Real-time event-driven communication
+- AI and vector search integration
+- Cloud-based image management
+- Automated testing and production deployment
+- Resource usage control and automated demo data cleanup
 
-Import the repository, set the variables above for Production, and deploy. Variables that
-start with `NEXT_PUBLIC_` are read at build time, so redeploy after changing them.
+## Public Demo Environment
+
+The public demo is designed for exploration and portfolio demonstration.
+
+To maintain service availability and control infrastructure costs, certain operations are subject to usage limits. Demo-generated data and uploaded files are automatically cleaned up.
+
+AI-powered features are currently disabled in the public demo.
+
+## About the Project
+
+PAWND was originally developed as a collaborative software development project, bringing together technical knowledge, creativity, and a shared interest in solving real-world problems.
+
+This repository is currently maintained as a personal portfolio project, while preserving the contributions and credits of the original development team.
+
+## Open Source & Contributions
+
+Knowledge grows when it is shared.
+
+Developers, students, and anyone interested in this project are welcome to explore the source code, learn from its implementation, fork the repository, and build their own version.
+
+Subject to the MIT License, you are free to:
+
+- Use the source code for personal or commercial projects.
+- Modify and customize the application.
+- Fork and redistribute the source code.
+- Extend existing features or develop new functionality.
+- Use the project as a learning resource.
+
+Please retain the original copyright and license notices when redistributing the software.
+
+## License
+
+This project is licensed under the **MIT License**.
+
+The software is provided "as is", without warranty of any kind.
+
+See the LICENSE file for details.
+
+---
+
+**Built with technology, teamwork, and a love for animals.**
+
+Every pet deserves a chance to find their way home. 🐾
