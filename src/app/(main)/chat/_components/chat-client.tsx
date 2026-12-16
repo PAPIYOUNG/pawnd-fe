@@ -34,6 +34,7 @@ import type {
   ChatRoom,
   ChatSocketAcknowledgement,
 } from '@/types/chat';
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '@/lib/demo';
 
 type DeliveryState = 'sending' | 'failed';
 type DisplayMessage = ChatMessage & {
@@ -58,7 +59,6 @@ const messageTimeFormatter = new Intl.DateTimeFormat('th-TH', {
   hour: '2-digit',
   minute: '2-digit',
 });
-const CHAT_IMAGE_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const CHAT_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
 
 /** ห้องถือว่าเปิดอ่านอยู่เมื่อ tab มองเห็นและหน้าต่าง browser มี focus จริง */
@@ -325,6 +325,7 @@ export function ChatClient({
     const namespaceUrl = `${socketUrl.replace(/\/$/, '')}/chat`;
     const socket = io(namespaceUrl, { auth: { token: accessToken } });
     const joinedRoomIds = joinedRoomIdsRef.current;
+    let hasConnectedBefore = false;
     socketRef.current = socket;
 
     const handleConnect = () => {
@@ -332,10 +333,12 @@ export function ChatClient({
       joinedRoomIds.clear();
       const roomId = selectedRoomIdRef.current;
       if (roomId) {
-        socket.emit('join_room', { roomId });
+        // ดึงข้อความที่พลาดไประหว่างหลุดการเชื่อมต่อ หลัง join สำเร็จแล้วเพื่อไม่ให้มีช่วงที่ตกหล่น
+        socket.emit('join_room', { roomId }, () => void pollLatestMessages());
         joinedRoomIds.add(roomId);
-        void markRoomReadIfActive(roomId);
       }
+      if (hasConnectedBefore) void loadRooms();
+      hasConnectedBefore = true;
     };
     const handleDisconnect = () => setIsSocketConnected(false);
     const handleNewMessage = (message: ChatMessage) => {
@@ -400,7 +403,14 @@ export function ChatClient({
       joinedRoomIds.clear();
       socketRef.current = null;
     };
-  }, [accessToken, currentUser.id, markRoomReadIfActive, socketUrl]);
+  }, [
+    accessToken,
+    currentUser.id,
+    loadRooms,
+    markRoomReadIfActive,
+    pollLatestMessages,
+    socketUrl,
+  ]);
 
   /** Join ทุกห้องของ inbox เพื่อให้ preview รับข้อความใหม่แม้ไม่ได้เปิดห้องนั้นอยู่ */
   useEffect(() => {
@@ -649,8 +659,8 @@ export function ChatClient({
       if (imageInputRef.current) imageInputRef.current.value = '';
       return;
     }
-    if (file.size > CHAT_IMAGE_MAX_SIZE_BYTES) {
-      setAttachmentError('รูปภาพต้องมีขนาดไม่เกิน 5 MB');
+    if (file.size > MAX_IMAGE_BYTES) {
+      setAttachmentError(`รูปภาพต้องมีขนาดไม่เกิน ${MAX_IMAGE_MB} MB`);
       if (imageInputRef.current) imageInputRef.current.value = '';
       return;
     }

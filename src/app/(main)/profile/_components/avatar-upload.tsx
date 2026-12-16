@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Camera, Loader2 } from 'lucide-react';
 
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '@/lib/demo';
 import { UserProfile } from '@/types/user';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { uploadAvatarAction } from '../_actions/profile.actions';
 
-const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_AVATAR_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 interface AvatarUploadProps {
@@ -46,8 +46,8 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
       setError('รองรับเฉพาะไฟล์ JPEG, PNG หรือ WEBP เท่านั้น');
       return;
     }
-    if (file.size > MAX_AVATAR_SIZE_BYTES) {
-      setError('ขนาดไฟล์ต้องไม่เกิน 5MB');
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError(`ขนาดไฟล์ต้องไม่เกิน ${MAX_IMAGE_MB}MB`);
       return;
     }
 

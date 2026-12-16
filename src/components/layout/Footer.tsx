@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
+import { IS_DEMO } from '@/lib/demo';
+import { cn } from '@/lib/utils';
 import {
   FacebookIcon,
   InstagramIcon,
@@ -11,19 +13,23 @@ import {
 /**
  * Footer Component
  * - ส่วนท้ายของเว็บไซต์ (Global Footer) ธีมเขียวเข้มของ PAWND (#133E2B)
- * - ประกอบด้วย 4 ส่วนหลัก:
+ * - ประกอบด้วย 3 ส่วนหลัก:
  *   1. โลโก้แบรนด์ และคำแถลงพันธกิจของแพลตฟอร์ม
  *   2. ลิงก์สิทธิ์ลัด (Quick Links)
- *   3. ส่วนสนับสนุนค่าชานมพร้อม QR PromptPay
- *   4. ช่องทางโซเชียลมีเดีย (Telegram, Instagram, Facebook, Twitter/X)
+ *   3. ช่องทางโซเชียลมีเดีย (Telegram, Instagram, Facebook, Twitter/X)
  * - แถบลิขสิทธิ์และข้อความปิดท้ายอยู่ด้านล่างสุด
  */
 export default function Footer() {
   return (
     <footer className="w-full bg-[#133E2B] text-white">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        {/* ส่วนเนื้อหาหลัก: Desktop วาง 4 กลุ่มในแถวเดียวเพื่อลดความสูงและน้ำหนักทางสายตาของ Footer */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-12 md:gap-y-8 lg:grid-cols-4 lg:items-start lg:gap-8 xl:gap-12">
+        {/* ส่วนเนื้อหาหลัก: Desktop วางทุกกลุ่มในแถวเดียวเพื่อลดความสูงและน้ำหนักทางสายตาของ Footer */}
+        <div
+          className={cn(
+            'grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-12 md:gap-y-8 lg:items-start lg:gap-8 xl:gap-12',
+            IS_DEMO ? 'lg:grid-cols-2' : 'lg:grid-cols-3',
+          )}
+        >
           {/* กลุ่มแบรนด์: ลดขนาดโลโก้และคำอธิบายให้เป็นข้อมูลรองของหน้า */}
           <section className="flex flex-col items-center text-center lg:self-center lg:flex-row lg:items-center lg:gap-5 lg:text-left">
             <Link
@@ -40,8 +46,8 @@ export default function Footer() {
               />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-white/80">
-              ศูนย์กลางการช่วยเหลือและค้นหาสัตว์เลี้ยงหายอันดับหนึ่งของไทย
-              สัตว์ทุกตัวมีค่า ร่วมสร้างเครือข่ายสังคมเพื่อสัตว์เลี้ยงไปด้วยกัน
+              ศูนย์กลางการช่วยเหลือและค้นหาสัตว์เลี้ยงหาย สัตว์ทุกตัวมีค่า
+              ร่วมสร้างเครือข่ายสังคมเพื่อสัตว์เลี้ยงไปด้วยกัน
             </p>
           </section>
 
@@ -75,90 +81,72 @@ export default function Footer() {
                   ค้นหาบนแผนที่
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/community"
-                  className="transition-colors hover:text-white"
-                >
-                  รายงานชุมชน
-                </Link>
-              </li>
+              {!IS_DEMO && (
+                <li>
+                  <Link
+                    href="/community"
+                    className="transition-colors hover:text-white"
+                  >
+                    รายงานชุมชน
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
 
-          {/* กลุ่มสนับสนุน: ลด QR ให้เป็นภาพประกอบและวางคู่ข้อความเพื่อคงความสูงแบบกระชับ */}
-          <section className="flex flex-col items-center text-center lg:items-start lg:justify-self-center lg:text-left">
-            <h3 className="text-sm font-semibold tracking-wide text-white">
-              เลี้ยงชานมผู้พัฒนา
-            </h3>
-            {/* แสดงเฉพาะ QR สนับสนุนตามเนื้อหาที่ต้องการของ Footer */}
-            <div className="mt-4 flex items-center gap-4">
-              <div className="shrink-0 overflow-hidden rounded-xl bg-white p-1.5">
-                <Image
-                  src="/images/support-promptpay.png"
-                  alt="QR Code PromptPay สำหรับสนับสนุนค่าชานมให้ผู้พัฒนา PAWND"
-                  width={564}
-                  height={564}
-                  className="size-20 rounded-lg object-contain"
-                />
+          {/* กลุ่มโซเชียล: ลิงก์ยังเป็น placeholder (ไม่มีบัญชีจริง) จึงซ่อนใน Demo */}
+          {!IS_DEMO && (
+            <section className="flex flex-col items-center text-center lg:items-start lg:justify-self-end lg:text-left">
+              <h3 className="text-sm font-semibold tracking-wide text-white">
+                ติดตามเราได้ที่
+              </h3>
+              <div className="mt-3 flex items-center justify-center gap-2 lg:justify-start">
+                {/* Telegram */}
+                <a
+                  href="https://t.me"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Telegram"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <TelegramIcon className="size-4" />
+                </a>
+
+                {/* Instagram */}
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <InstagramIcon className="size-4" />
+                </a>
+
+                {/* Facebook */}
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <FacebookIcon className="size-4" />
+                </a>
+
+                {/* Twitter / X */}
+                <a
+                  href="https://twitter.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Twitter / X"
+                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
+                >
+                  <TwitterIcon className="size-4" />
+                </a>
               </div>
-              <p className="max-w-36 text-sm leading-relaxed text-white/70">
-                สแกน PromptPay เพื่อเติมพลังให้ทีม PAWND
-              </p>
-            </div>
-          </section>
-
-          {/* กลุ่มโซเชียล: เก็บไอคอนไว้ด้านขวาโดยใช้ Touch Target ที่กดได้สะดวก */}
-          <section className="flex flex-col items-center text-center lg:items-start lg:justify-self-end lg:text-left">
-            <h3 className="text-sm font-semibold tracking-wide text-white">
-              ติดตามเราได้ที่
-            </h3>
-            <div className="mt-3 flex items-center justify-center gap-2 lg:justify-start">
-              {/* Telegram */}
-              <a
-                href="https://t.me"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Telegram"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <TelegramIcon className="size-4" />
-              </a>
-
-              {/* Instagram */}
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <InstagramIcon className="size-4" />
-              </a>
-
-              {/* Facebook */}
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Facebook"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <FacebookIcon className="size-4" />
-              </a>
-
-              {/* Twitter / X */}
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Twitter / X"
-                className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:scale-110 hover:bg-white/20"
-              >
-                <TwitterIcon className="size-4" />
-              </a>
-            </div>
-          </section>
+            </section>
+          )}
         </div>
 
         {/* แถบลิขสิทธิ์ด้านล่างสุด (Bottom Bar) */}

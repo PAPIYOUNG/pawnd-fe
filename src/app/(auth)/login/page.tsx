@@ -4,6 +4,9 @@ import Image from 'next/image';
 
 import { AuthAside } from '@/components/auth/AuthAside';
 
+import { IS_DEMO } from '@/lib/demo';
+
+import { DemoLoginCard } from './_components/demo-login-card';
 import { LoginForm } from './_components/login-form';
 
 export const metadata: Metadata = {
@@ -33,7 +36,7 @@ export default function LoginPage() {
         <div className="flex flex-1 items-center justify-center px-6 pb-12">
           <div className="w-full max-w-sm">
             <Suspense fallback={null}>
-              <LoginForm />
+              {IS_DEMO ? <DemoLoginCard /> : <LoginForm />}
             </Suspense>
           </div>
         </div>

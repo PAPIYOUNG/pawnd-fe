@@ -1,10 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { unstable_rethrow } from 'next/navigation';
 import {
   createPet,
   updatePet,
   deletePet,
+  deletePetImage,
+  getPetById,
+  setPetProfileImage,
   uploadPetImages,
   generatePetQrCode,
   deactivatePetQrCode,
@@ -39,6 +43,7 @@ export async function createPetAction(
     revalidatePath('/dashboard');
     return { success: true, data: pet };
   } catch (error) {
+    unstable_rethrow(error);
     const message =
       error instanceof Error ? error.message : 'ไม่สามารถสร้างโปรไฟล์สัตว์เลี้ยงได้';
     return { success: false, error: message };
@@ -65,6 +70,7 @@ export async function updatePetAction(
     revalidatePath('/dashboard');
     return { success: true, data: pet };
   } catch (error) {
+    unstable_rethrow(error);
     const message =
       error instanceof Error ? error.message : 'ไม่สามารถอัปเดตข้อมูลสัตว์เลี้ยงได้';
     return { success: false, error: message };
@@ -87,45 +93,70 @@ export async function deletePetAction(id: string): Promise<ActionResponse<void>>
     revalidatePath('/dashboard');
     return { success: true };
   } catch (error) {
+    unstable_rethrow(error);
     const message =
       error instanceof Error ? error.message : 'ไม่สามารถลบสัตว์เลี้ยงได้';
     return { success: false, error: message };
   }
 }
 
-/**
- * Server Action: อัปโหลดรูปภาพสัตว์เลี้ยงขึ้น Cloudinary ของ Backend
- * - รับ FormData ที่บรรจุไฟล์รูปภาพ 'images' จาก Client
- * - ส่ง FormData ตรงไปยัง Backend POST /pets/:id/images ทันทีโดยไม่ต้องสร้างซ้ำ
- * - สั่ง revalidatePath เพื่ออัปเดตหน้าโปรไฟล์และหน้ารายละเอียดทันที
- *
- * @param petId - รหัสสัตว์เลี้ยง
- * @param formData - FormData ที่บรรจุไฟล์รูปภาพ (ส่งผ่าน Server Action boundary ได้โดยตรง)
- */
-export async function uploadPetImagesAction(
-  petId: string,
-  formData: FormData
-): Promise<ActionResponse<unknown>> {
-  try {
-    // ตรวจสอบว่ามีไฟล์จริงๆ ก่อนส่ง
-    const files = formData.getAll('images');
-    if (!files || files.length === 0) {
-      return { success: true };
-    }
+/** การเปลี่ยนแปลงรูปภาพที่ผู้ใช้ทำในฟอร์ม ส่งไปบันทึกหลังบันทึกข้อมูลสัตว์เลี้ยงแล้ว */
+export interface PetImageChanges {
+  existingCount: number;
+  removedImageIds: string[];
+  /** รูปหลักที่เลือกจากรูปเดิม */
+  mainImageId?: string;
+  /** รูปหลักที่เลือกจากไฟล์ใหม่ (ลำดับใน images ของ FormData) */
+  mainFileIndex?: number;
+}
 
-    // ส่ง FormData ตรงไปยัง Backend ผ่าน uploadPetImages
-    // uploadPetImages จะ wrap FormData ใหม่อีกครั้งเพื่อส่งผ่าน authFetch
-    const result = await uploadPetImages(petId, files as File[]);
-    revalidatePath('/profile/pets');
-    revalidatePath('/profile');
-    revalidatePath(`/pets/${petId}/avatar`);
-    return { success: true, data: result };
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : 'ไม่สามารถอัปโหลดรูปภาพสัตว์เลี้ยงได้';
-    console.error('[uploadPetImagesAction] error:', message);
-    return { success: false, error: message };
+const BACKEND_MAX_IMAGES_PER_PET = 3;
+
+/**
+ * Server Action: บันทึกรูปภาพสัตว์เลี้ยง (เพิ่ม ลบ และตั้งรูปหลัก)
+ * คืนข้อมูลสัตว์เลี้ยงล่าสุดเสมอ แม้บางขั้นตอนไม่สำเร็จ เพื่อให้หน้าจอตรงกับข้อมูลจริง
+ */
+export async function savePetImagesAction(
+  petId: string,
+  changes: PetImageChanges,
+  formData: FormData,
+): Promise<ActionResponse<PetProfile | null>> {
+  const files = formData
+    .getAll('images')
+    .filter((value): value is File => value instanceof File);
+  const removeImages = async () => {
+    for (const imageId of changes.removedImageIds) {
+      await deletePetImage(petId, imageId);
+    }
+  };
+  let error: string | undefined;
+
+  try {
+    // อัปโหลดรูปใหม่ก่อนลบรูปเก่า เพื่อไม่ให้รูปเดิมหายเมื่ออัปโหลดไม่สำเร็จ (เว้นแต่จะเกินจำนวนสูงสุด)
+    const uploadFirst =
+      changes.existingCount + files.length <= BACKEND_MAX_IMAGES_PER_PET;
+    if (!uploadFirst) await removeImages();
+    const uploaded =
+      files.length > 0 ? await uploadPetImages(petId, files) : [];
+    if (uploadFirst) await removeImages();
+
+    const mainImageId =
+      changes.mainFileIndex === undefined
+        ? changes.mainImageId
+        : uploaded[changes.mainFileIndex]?.id;
+    if (mainImageId) await setPetProfileImage(petId, mainImageId);
+  } catch (cause) {
+    unstable_rethrow(cause);
+    error =
+      cause instanceof Error ? cause.message : 'ไม่สามารถบันทึกรูปภาพได้';
   }
+
+  const data = await getPetById(petId);
+  revalidatePath('/profile/pets');
+  revalidatePath('/profile');
+  revalidatePath('/dashboard');
+  revalidatePath(`/pets/${petId}/avatar`);
+  return { success: !error, data, error };
 }
 
 /**
@@ -144,6 +175,7 @@ export async function generatePetQrAction(
     revalidatePath('/profile');
     return { success: true, data: qrCode };
   } catch (error) {
+    unstable_rethrow(error);
     const message =
       error instanceof Error ? error.message : 'ไม่สามารถสร้าง QR Code ได้';
     return { success: false, error: message };
@@ -165,6 +197,7 @@ export async function deactivatePetQrAction(
     revalidatePath('/profile');
     return { success: true, data: qrCode };
   } catch (error) {
+    unstable_rethrow(error);
     const message =
       error instanceof Error ? error.message : 'ไม่สามารถปิดใช้งาน QR Code ได้';
     return { success: false, error: message };

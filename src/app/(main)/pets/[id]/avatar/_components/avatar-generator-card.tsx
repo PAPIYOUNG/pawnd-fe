@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
+import { AI_IMAGE_GENERATION_DISABLED_MESSAGE, IS_DEMO } from '@/lib/demo';
 import { PetProfile, PetAvatarItem } from '@/types/pet';
 import { Button } from '@/components/ui/button';
 import { generatePetAvatarAction } from '../_actions/avatar.actions';
@@ -129,6 +130,8 @@ export function AvatarGeneratorCard({ pet }: AvatarGeneratorCardProps) {
 
   // ฟังก์ชันเรียกสร้างภาพ Avatar จาก Backend
   const handleGenerate = async () => {
+    if (IS_DEMO) return;
+
     if (!hasImages) {
       setError('กรุณาอัปโหลดรูปถ่ายของสัตว์เลี้ยงก่อนสร้าง Avatar');
       return;
@@ -213,7 +216,7 @@ export function AvatarGeneratorCard({ pet }: AvatarGeneratorCardProps) {
       )}
 
       {/* กรณีสัตว์เลี้ยงยังไม่มีรูปภาพอัปโหลด */}
-      {!hasImages && !avatarUrl && (
+      {!IS_DEMO && !hasImages && !avatarUrl && (
         <div className="flex flex-col items-center justify-center">
           <div className="flex flex-col items-center justify-center text-center w-full max-w-sm rounded-3xl border-2 border-dashed border-amber-500/40 bg-amber-500/5 p-8 sm:p-10 shadow-2xs">
             <div className="flex size-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 mb-4">
@@ -237,10 +240,28 @@ export function AvatarGeneratorCard({ pet }: AvatarGeneratorCardProps) {
       )}
 
       {/* กรณีมีรูปภาพสัตว์เลี้ยงพร้อมสร้าง หรือสร้างสำเร็จแล้ว */}
-      {(hasImages || avatarUrl) && (
+      {(IS_DEMO || hasImages || avatarUrl) && (
         <div className="flex flex-col items-center justify-center">
           {/* สถานะ 1 & 2: กรอบเส้นประ (Initial) หรือ Lottie Loading State */}
-          {!avatarUrl && (
+          {IS_DEMO && (
+            <figure className="flex w-full max-w-sm flex-col items-center rounded-3xl border border-border bg-card p-6 text-center shadow-2xs">
+              <Image
+                src={
+                  pet.type === 'CAT'
+                    ? '/demo/avatar-cat.png'
+                    : '/demo/avatar-dog.png'
+                }
+                alt="ภาพตัวอย่าง Avatar สัตว์เลี้ยงสไตล์ voxel"
+                width={256}
+                height={256}
+                className="size-60 rounded-2xl object-cover"
+              />
+              <figcaption className="mt-3 text-xs text-muted-foreground">
+                ภาพตัวอย่างที่เตรียมไว้ล่วงหน้า ไม่ได้สร้างจากรูปของ {pet.name}
+              </figcaption>
+            </figure>
+          )}
+          {!IS_DEMO && !avatarUrl && (
             isLoading ? (
               /* สถานะ Loading: แสดง Music Time Lottie Animation แทนที่กรอบเดิม */
               <div className="flex flex-col items-center justify-center text-center w-full max-w-sm py-4">
@@ -350,11 +371,12 @@ export function AvatarGeneratorCard({ pet }: AvatarGeneratorCardProps) {
 
           {/* ปุ่มกดสร้างภาพ Avatar ด้านล่าง (แสดงเมื่อยังไม่เจน หรือกำลังเจน) */}
           {!avatarUrl && (
-            <div className="mt-6">
+            <div className="mt-6 flex flex-col items-center gap-3">
               <Button
                 type="button"
                 onClick={handleGenerate}
-                disabled={isLoading}
+                disabled={IS_DEMO || isLoading}
+                aria-describedby={IS_DEMO ? 'avatar-disabled' : undefined}
                 className="h-12 gap-2 rounded-2xl bg-primary px-8 text-sm font-bold text-primary-foreground shadow-lg hover:bg-primary/90 transition-transform hover:scale-105 disabled:opacity-60 disabled:hover:scale-100"
               >
                 {isLoading ? (
@@ -369,6 +391,14 @@ export function AvatarGeneratorCard({ pet }: AvatarGeneratorCardProps) {
                   </>
                 )}
               </Button>
+              {IS_DEMO && (
+                <p
+                  id="avatar-disabled"
+                  className="text-center text-sm font-medium text-muted-foreground"
+                >
+                  {AI_IMAGE_GENERATION_DISABLED_MESSAGE}
+                </p>
+              )}
             </div>
           )}
         </div>

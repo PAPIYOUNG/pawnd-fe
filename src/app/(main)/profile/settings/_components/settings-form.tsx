@@ -11,6 +11,7 @@ import {
   Loader2,
 } from 'lucide-react';
 
+import { IS_DEMO } from '@/lib/demo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -217,31 +218,33 @@ export function SettingsForm({
           />
         </div>
 
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Shield className="size-5" />
+        {!IS_DEMO && (
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Shield className="size-5" />
+              </div>
+              <div>
+                <span className="font-bold text-foreground">
+                  การยืนยันตัวตนสองชั้น (2FA)
+                </span>
+                <p className="text-xs text-muted-foreground">
+                  เพิ่มความปลอดภัยด้วยรหัส OTP ทางอีเมลขณะเข้าสู่ระบบ
+                </p>
+              </div>
             </div>
-            <div>
-              <span className="font-bold text-foreground">
-                การยืนยันตัวตนสองชั้น (2FA)
-              </span>
-              <p className="text-xs text-muted-foreground">
-                เพิ่มความปลอดภัยด้วยรหัส OTP ทางอีเมลขณะเข้าสู่ระบบ
-              </p>
-            </div>
+            <Switch
+              checked={twoFactorEnabled}
+              onCheckedChange={handleToggleTwoFactor}
+              disabled={isSavingTwoFactor}
+              aria-label="เปิด-ปิดการยืนยันตัวตนสองชั้น"
+            />
           </div>
-          <Switch
-            checked={twoFactorEnabled}
-            onCheckedChange={handleToggleTwoFactor}
-            disabled={isSavingTwoFactor}
-            aria-label="เปิด-ปิดการยืนยันตัวตนสองชั้น"
-          />
-        </div>
+        )}
       </div>
 
       {/* 2. การเปลี่ยนรหัสผ่าน — แสดงเฉพาะบัญชีที่มีรหัสผ่านอยู่แล้วเท่านั้น (Google/LINE ล้วนไม่มีรหัสผ่านให้เปลี่ยน) */}
-      {hasPassword && (
+      {!IS_DEMO && hasPassword && (
         <form
           onSubmit={handleChangePassword}
           className="flex flex-col gap-4 rounded-3xl border border-border/80 bg-card p-6 shadow-sm dark:border-border/60"
@@ -328,9 +331,9 @@ export function SettingsForm({
         </form>
       )}
 
-      {/* ปุ่มลบบัญชีถาวร */}
+      {/* ปุ่มลบบัญชีถาวร (Demo ปิดไว้ บัญชีชั่วคราวถูกลบอัตโนมัติ) */}
 
-      {!showDeleteConfirm ? (
+      {IS_DEMO ? null : !showDeleteConfirm ? (
         <div className="flex justify-start">
           <Button
             type="button"

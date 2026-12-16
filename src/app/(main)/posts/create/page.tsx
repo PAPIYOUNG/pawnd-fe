@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { getCurrentUser } from '@/services/user.service';
 import { getMyPets } from '@/services/pet.service';
+import { DemoUsageNotice } from '@/components/demo/DemoUsageNotice';
 import { PostSidebar } from '@/components/layout/PostSidebar';
 import { CreatePostForm } from './_components/create-post-form';
 
@@ -18,14 +19,18 @@ export const metadata: Metadata = {
 export default async function CreatePostPage() {
   const [user, pets] = await Promise.all([getCurrentUser(), getMyPets()]);
 
+  // ไม่รวมสัตว์เลี้ยงตัวอย่างของ Demo เพราะใช้สร้างประกาศของผู้ใช้ไม่ได้
+  const ownPets = pets.filter((pet) => pet.ownerId === user.id);
+
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-7xl flex-col md:flex-row">
       {/* 1. Sidebar ด้านซ้าย */}
       <PostSidebar user={user} />
 
       {/* 2. เนื้อหาหลักสร้างประกาศด้านขวา */}
-      <main className="flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-10">
-        <CreatePostForm initialPets={pets} />
+      <main className="flex-1 space-y-6 overflow-x-hidden p-4 sm:p-6 lg:p-10">
+        <DemoUsageNotice />
+        <CreatePostForm initialPets={ownPets} />
       </main>
     </div>
   );

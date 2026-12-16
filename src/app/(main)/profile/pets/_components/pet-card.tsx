@@ -17,6 +17,8 @@ interface PetCardProps {
   onOpenQr: (pet: PetProfile) => void;
   onEdit: (pet: PetProfile) => void;
   onDelete: (petId: string) => void;
+  /** สัตว์เลี้ยงตัวอย่างของ Demo: ซ่อนปุ่มแก้ไขและลบ */
+  readOnly?: boolean;
 }
 
 /**
@@ -26,7 +28,13 @@ interface PetCardProps {
  * - ข้อมูล: ชื่อ, ชนิด, สายพันธุ์, เพศ, สี, อายุ และลักษณะเด่น
  * - แถบล่าง: ปุ่มเปิด Smart QR Tag สีเขียว และปุ่ม Action (ดูหน้าสาธารณะ, แก้ไข, ลบ)
  */
-export function PetCard({ pet, onOpenQr, onEdit, onDelete }: PetCardProps) {
+export function PetCard({
+  pet,
+  onOpenQr,
+  onEdit,
+  onDelete,
+  readOnly = false,
+}: PetCardProps) {
   const typeLabel = pet.type === 'DOG' ? 'สุนัข' : pet.type === 'CAT' ? 'แมว' : 'สัตว์เลี้ยง';
   const genderLabel = pet.gender === 'MALE' ? 'เพศผู้' : pet.gender === 'FEMALE' ? 'เพศเมีย' : 'ไม่ระบุเพศ';
   const avatarUrl = `/pets/${pet.id}/avatar`;
@@ -131,7 +139,12 @@ export function PetCard({ pet, onOpenQr, onEdit, onDelete }: PetCardProps) {
               <Eye className="size-3.5" />
             </Link>
 
-            <button
+            {readOnly && (
+              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                ตัวอย่าง
+              </span>
+            )}
+            {!readOnly && <><button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -153,7 +166,7 @@ export function PetCard({ pet, onOpenQr, onEdit, onDelete }: PetCardProps) {
               title="ลบข้อมูลสัตว์เลี้ยง"
             >
               <Trash2 className="size-3.5" />
-            </button>
+            </button></>}
           </div>
         </div>
       </div>

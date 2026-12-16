@@ -14,6 +14,7 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { PetImage } from '@/types/pet';
+import { MAX_IMAGE_BYTES, MAX_IMAGE_MB } from '@/lib/demo';
 import { cn } from '@/lib/utils';
 
 interface PetImageGalleryProps {
@@ -71,8 +72,8 @@ export function PetImageGallery({
         setErrorMessage('รองรับเฉพาะไฟล์รูปภาพ JPG, PNG หรือ WEBP เท่านั้น');
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        setErrorMessage(`ไฟล์ ${file.name} มีขนาดเกิน 5MB`);
+      if (file.size > MAX_IMAGE_BYTES) {
+        setErrorMessage(`ไฟล์ ${file.name} มีขนาดเกิน ${MAX_IMAGE_MB}MB`);
         return;
       }
     }
@@ -90,7 +91,7 @@ export function PetImageGallery({
           รูปภาพสัตว์เลี้ยง ({currentCount}/{maxImages} รูป)
         </Label>
         <span className="text-[11px] text-muted-foreground">
-          JPG, PNG, WEBP (สูงสุด 5MB ต่อรูป)
+          JPG, PNG, WEBP (สูงสุด {MAX_IMAGE_MB}MB ต่อรูป)
         </span>
       </div>
 
