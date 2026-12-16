@@ -325,6 +325,7 @@ export function ChatClient({
     const namespaceUrl = `${socketUrl.replace(/\/$/, '')}/chat`;
     const socket = io(namespaceUrl, { auth: { token: accessToken } });
     const joinedRoomIds = joinedRoomIdsRef.current;
+    let hasConnectedBefore = false;
     socketRef.current = socket;
 
     const handleConnect = () => {
@@ -332,10 +333,12 @@ export function ChatClient({
       joinedRoomIds.clear();
       const roomId = selectedRoomIdRef.current;
       if (roomId) {
-        socket.emit('join_room', { roomId });
+        // ดึงข้อความที่พลาดไประหว่างหลุดการเชื่อมต่อ หลัง join สำเร็จแล้วเพื่อไม่ให้มีช่วงที่ตกหล่น
+        socket.emit('join_room', { roomId }, () => void pollLatestMessages());
         joinedRoomIds.add(roomId);
-        void markRoomReadIfActive(roomId);
       }
+      if (hasConnectedBefore) void loadRooms();
+      hasConnectedBefore = true;
     };
     const handleDisconnect = () => setIsSocketConnected(false);
     const handleNewMessage = (message: ChatMessage) => {
@@ -400,7 +403,14 @@ export function ChatClient({
       joinedRoomIds.clear();
       socketRef.current = null;
     };
-  }, [accessToken, currentUser.id, markRoomReadIfActive, socketUrl]);
+  }, [
+    accessToken,
+    currentUser.id,
+    loadRooms,
+    markRoomReadIfActive,
+    pollLatestMessages,
+    socketUrl,
+  ]);
 
   /** Join ทุกห้องของ inbox เพื่อให้ preview รับข้อความใหม่แม้ไม่ได้เปิดห้องนั้นอยู่ */
   useEffect(() => {
